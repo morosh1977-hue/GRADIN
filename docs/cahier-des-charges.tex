@@ -1,0 +1,313 @@
+% =============================================================================
+% GRADIN — Cahier des charges globale
+% Modèle adapté (EMSI) — à compiler avec pdflatex ou lualatex
+% =============================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{array}
+
+\geometry{margin=2.5cm, headheight=14pt}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue!50!black
+}
+
+\definecolor{gradinGold}{HTML}{C6A36A}
+\definecolor{gradinInk}{HTML}{14120E}
+
+\titleformat{\section}{\large\bfseries\color{gradinInk}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{gradinInk}}{\thesubsection.}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small GRADIN --- Cahier des charges}
+\fancyhead[R]{\small EMSI}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\onehalfspacing
+\setlist[itemize]{leftmargin=1.4em, itemsep=0.25em}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=0.25em}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{0.4cm}
+
+  % Logo EMSI (source : logo-emsi-entry.webp ; PNG pour pdflatex)
+  \includegraphics[width=0.82\textwidth,keepaspectratio]{logo-emsi-entry.png}\\[0.8cm]
+
+  {\large Matières : \underline{\hspace{8cm}}}\\[1.2cm]
+
+  {\LARGE \textbf{Cahier des charges}}\\[0.35cm]
+  {\large (Version globale du projet)}\\[1.2cm]
+
+  \rule{\textwidth}{0.8pt}\\[0.8cm]
+  {\LARGE \textbf{Projet : GRADIN}}\\[0.5cm]
+  {\large Conception et réalisation d'une plateforme web\\
+  de réservation immersive de places sportives}\\[0.8cm]
+  \rule{\textwidth}{0.8pt}\\[1.2cm]
+
+  \begin{tabular}{@{}l@{\hspace{1.2em}}p{9cm}@{}}
+    \textbf{Domaine} & Billetterie sportive / Web immersif \\
+    \textbf{Sports couverts} & Football, Basket, Tennis, UFC \\
+    \textbf{Stack} & Laravel, MySQL, HTML/CSS/JavaScript \\
+    \textbf{Année} & 2025--2026 \\
+  \end{tabular}
+
+  \vspace{1.4cm}
+  \begin{tabular}{@{}l@{\hspace{1.2em}}p{9cm}@{}}
+    \textbf{Étudiants} & Zakaria Benjeddi \\
+                       & Ahmed Chaqri \\
+                       & Anas Amounas \\[0.6cm]
+    \textbf{Enseignants (Pr.)} & Hajar Sitti \\
+                       & Hanane Bais \\
+                       & Naima Baba \\
+                       & Sana Abakarim \\
+  \end{tabular}
+
+  \vfill
+  {\small Document rédigé à partir du modèle de cahier des charges EMSI.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Projet}
+
+\textbf{Conception et réalisation d'une application web de réservation de places pour événements sportifs --- GRADIN.}
+
+GRADIN est une billetterie immersive multi-sports. L'utilisateur choisit un sport, un match, survole une tribune (prix et places restantes), entre dans le gradin, sélectionne un siège, confirme son billet et peut le télécharger en PDF. Une partie administrateur séparée gère les matchs, les tarifs et le suivi des ventes.
+
+% =============================================================================
+\section{Contexte et objectifs}
+
+\begin{itemize}
+  \item Faciliter la réservation de places pour des événements sportifs (football, basket, tennis, UFC) via une expérience visuelle immersive, inspirée d'un parcours type « reel » : vue aérienne, survol de tribune, zoom, choix du siège.
+  \item Offrir une plateforme centralisée séparant clairement l'\textbf{espace client} (inscription, connexion, réservation, billets PDF) et l'\textbf{espace administrateur} (gestion des matchs, tarifs, tableau de bord des ventes).
+  \item Automatiser l'enregistrement des places, le calcul et le gel du prix en dirhams (DH) au moment de la vente, et la génération d'un code billet \texttt{GRD-xxxx}.
+  \item Garantir qu'une place ne peut être vendue qu'une seule fois (contrainte d'unicité en base) et permettre le contrôle des tarifs par sport et par tribune.
+  \item Valoriser une interface de luxe (thème sombre et or) adaptée à une démonstration académique et à une présentation commerciale.
+\end{itemize}
+
+% =============================================================================
+\section{Besoin fonctionnel}
+
+\subsection{Espace client}
+\begin{itemize}
+  \item \textbf{Inscription / connexion} : compte client avec e-mail unique et mot de passe d'au moins 8 caractères.
+  \item \textbf{Choix du sport} : football, basket, tennis, UFC, avec prévisualisation du lieu.
+  \item \textbf{Choix du match} : liste des affiches filtrées par sport, avec prix d'entrée minimal (« dès \ldots{} DH »).
+  \item \textbf{Vue aérienne et tribunes} : survol d'une tribune pour afficher le nom, les places restantes et le prix ; les highlights ne couvrent que les sièges spectateurs (pas la pelouse, le clay, le parquet ni la cage).
+  \item \textbf{Descente / zoom} : animation d'entrée dans la tribune, puis sélection du secteur, du bloc, du rang et du siège.
+  \item \textbf{Option VIP / loge} : bascule vers la loge avec tarif dédié.
+  \item \textbf{Confirmation} : création de la réservation en base, affichage du code \texttt{GRD-xxxx}.
+  \item \textbf{Téléchargement PDF} : billet au format PDF, design moderne (thème dark/or), depuis l'écran de confirmation ou depuis « Mes billets ».
+  \item \textbf{Mes billets} : historique des réservations du client connecté.
+\end{itemize}
+
+\subsection{Espace administrateur}
+\begin{itemize}
+  \item \textbf{Connexion admin} séparée (URL dédiée \texttt{/admin}).
+  \item \textbf{Gestion des matchs} : création, modification, suppression (cascade sur les billets liés).
+  \item \textbf{Gestion des tarifs} : cinq prix par sport (nord, est/honneur, sud, ouest, VIP), en DH.
+  \item \textbf{Tableau de bord} : chiffre d'affaires, places vendues / restantes, détail des ventes filtrable par match.
+\end{itemize}
+
+\subsection{Règles métier transverses}
+\begin{itemize}
+  \item Pas de paiement bancaire réel : la confirmation enregistre la place (prototype / projet école).
+  \item Le prix est \textbf{figé} sur le billet au moment de la vente : un changement de tarif ultérieur ne modifie pas les billets déjà émis.
+  \item Une place déjà vendue renvoie une erreur de conflit (HTTP 409).
+\end{itemize}
+
+% =============================================================================
+\section{Technologies envisagées}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+  \toprule
+  \textbf{Couche} & \textbf{Choix retenu} \\
+  \midrule
+  Frontend client / admin & HTML5, CSS3, JavaScript (SPA légère, même thème dark/or) \\
+  Backend & Laravel (PHP 8.4), API JSON REST sous le préfixe \texttt{/api} \\
+  Base de données & MySQL (base \texttt{gradin}), visible dans un SGBD (Workbench, phpMyAdmin, \ldots) \\
+  Authentification & Jetons Bearer (client et admin séparés) \\
+  PDF & DomPDF (\texttt{barryvdh/laravel-dompdf}), vue Blade dédiée \\
+  Serveur local & \texttt{php artisan serve} --- \texttt{http://127.0.0.1:8765} \\
+  Outils & Composer, Git/GitHub, tests PHPUnit \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{0.6em}
+\noindent\textit{Note.} Le frontend reste volontairement en JavaScript vanilla pour conserver les animations et le contrat API existants, sans framework React/Vue côté client.
+
+% =============================================================================
+\section{Architecture du système}
+
+\begin{itemize}
+  \item \textbf{Module Client} : inscription, connexion, parcours immersif de réservation, mes billets, PDF.
+  \item \textbf{Module Admin} : authentification dédiée, CRUD matchs, tarifs, tableau de bord des ventes.
+  \item \textbf{Module Matchs} : catalogue multi-sports (équipes, date, lieu, sport).
+  \item \textbf{Module Tarifs} : prix par couple (sport, tribune/VIP).
+  \item \textbf{Module Réservations} : vente d'une place, unicité du siège, liaison au client (\texttt{user\_id}).
+  \item \textbf{Module PDF} : génération du billet imprimable / téléchargeable.
+  \item \textbf{Base de données} : tables principales \texttt{users}, \texttt{admins}, \texttt{matches}, \texttt{prices}, \texttt{reservations}.
+  \item \textbf{Interface web} : deux points d'entrée --- \texttt{/} (client) et \texttt{/admin} (administration) --- partageant le même langage graphique.
+\end{itemize}
+
+\subsection{Schéma logique des tables}
+
+\begin{itemize}
+  \item \texttt{users} --- clients (e-mail unique, mot de passe hashé, jeton API).
+  \item \texttt{admins} --- administrateurs (e-mail unique, mot de passe hashé, jeton API).
+  \item \texttt{matches} --- événements (\texttt{seq} clé interne, \texttt{id} public texte, sport, lieu, date).
+  \item \texttt{prices} --- tarifs (clé composite sport + \texttt{stand\_id}).
+  \item \texttt{reservations} --- billets (place unique par match, prix figé, code \texttt{GRD}, FK vers match et client).
+\end{itemize}
+
+\subsection{Flux applicatif simplifié}
+
+\begin{enumerate}
+  \item Navigateur $\rightarrow$ page client ou admin.
+  \item Authentification $\rightarrow$ jeton Bearer stocké localement.
+  \item Appels \texttt{fetch} vers \texttt{/api/...}.
+  \item Middleware de schéma (création idempotente des tables) + contrôleurs Laravel.
+  \item Modèles Eloquent / Query Builder $\rightarrow$ MySQL.
+\end{enumerate}
+
+% =============================================================================
+\section{Étapes du projet}
+
+\begin{enumerate}
+  \item Analyse du besoin et étude des billetteries existantes (parcours classique vs expérience immersive).
+  \item Rédaction des spécifications fonctionnelles et techniques (présent cahier des charges).
+  \item Conception de l'architecture (parcours utilisateur, API REST, modèle de données MySQL, UML si requis).
+  \item Développement du prototype :
+  \begin{itemize}
+    \item frontend immersif (animations, clip-paths des tribunes par sport) ;
+    \item backend Laravel + MySQL ;
+    \item séparation client / admin avec authentification ;
+    \item génération PDF des billets.
+  \end{itemize}
+  \item Tests (PHPUnit, scénarios de double réservation, auth, PDF) et démonstration.
+  \item Rédaction du rapport technique et documentation utilisateur.
+  \item \textit{(Optionnel)} Évolutions : paiement réel, QR code / contrôle d'accès, notifications e-mail, application mobile, multi-langues.
+\end{enumerate}
+
+% =============================================================================
+\section{Contraintes}
+
+\begin{itemize}
+  \item \textbf{Sécurité} : mots de passe hashés, jetons d'API, séparation des rôles client / admin ; pas d'exposition du mot de passe MySQL dans la documentation publique.
+  \item \textbf{Confidentialité} : respect des bonnes pratiques (RGPD / Loi 09-08) pour les comptes clients (e-mail, historique de billets).
+  \item \textbf{Intégrité métier} : contrainte d'unicité de place ; suppression d'un match en cascade sur ses réservations.
+  \item \textbf{Ergonomie} : interface immersive lisible sur desktop et mobile ; même charte visuelle client et admin.
+  \item \textbf{Périmètre} : pas de paiement bancaire réel dans la version actuelle (choix explicite du prototype académique).
+  \item \textbf{Performance} : temps de réponse API adaptés à une démo locale ; scalabilité à prévoir pour une mise en production (cache, files d'attente, CDN).
+  \item \textbf{Maintenabilité} : code commenté (contrôleurs, modèles, vues, factories, seeders, frontend).
+\end{itemize}
+
+% =============================================================================
+\section{Livrables attendus}
+
+\subsection{Obligatoire}
+
+\subsubsection{Livrable 1 --- Rapport d'analyse avec bases de données}
+\begin{itemize}
+  \item Identification du problème et définition du besoin (billetterie immersive multi-sports).
+  \item Analyse du système d'information (acteurs : client, admin ; processus de réservation et de gestion).
+  \item Conception de la base de données (MCD/MLD, tables \texttt{users}, \texttt{admins}, \texttt{matches}, \texttt{prices}, \texttt{reservations}).
+\end{itemize}
+
+\subsubsection{Livrable 2 --- Démonstration et tests}
+\begin{itemize}
+  \item Développement de la solution (Laravel + SPA client/admin + MySQL + PDF).
+  \item Tests et validation (inscription, double vente refusée, admin CRUD, téléchargement PDF).
+  \item Démonstration du parcours immersif et de l'espace d'administration.
+\end{itemize}
+
+% =============================================================================
+\section{Planning et livrables}
+
+\textbf{Dates clés :}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+  \toprule
+  \textbf{Échéance} & \textbf{Contenu} \\
+  \midrule
+  Début du projet & 13 octobre 2025 \\
+  Livrable 1 & Semaine du 24 novembre 2025 --- analyse et conception BD \\
+  Livrable 2 & Semaine du 15 décembre 2025 --- démonstration et tests \\
+  Soutenances & Semaines du 22 et 29 décembre 2025 \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{1em}
+\noindent\textit{Les dates ci-dessus reprennent le calendrier du modèle fourni ; à ajuster si l'équipe dispose d'un planning officiel différent.}
+
+% =============================================================================
+\section{Identification de l'équipe}
+
+\subsection{Signature des membres de l'équipe du projet (étudiants)}
+
+\vspace{1.0cm}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+  M. \textbf{Zakaria Benjeddi} & Chef de projet \\[0.35cm]
+  Signature : \underline{\hspace{5cm}} & \\[1.3cm]
+  M. \textbf{Ahmed Chaqri} & Responsable technique \\[0.35cm]
+  Signature : \underline{\hspace{5cm}} & \\[1.3cm]
+  M. \textbf{Anas Amounas} & Responsable communication \\[0.35cm]
+  Signature : \underline{\hspace{5cm}} & \\
+\end{tabularx}
+
+\vspace{1.5cm}
+\subsection{Signature des enseignants (Pr.)}
+
+\vspace{1.0cm}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+  Pr. \textbf{Hajar Sitti} & Signature : \underline{\hspace{4cm}} \\[1.4cm]
+  Pr. \textbf{Hanane Bais} & Signature : \underline{\hspace{4cm}} \\[1.4cm]
+  Pr. \textbf{Naima Baba} & Signature : \underline{\hspace{4cm}} \\[1.4cm]
+  Pr. \textbf{Sana Abakarim} & Signature : \underline{\hspace{4cm}} \\
+\end{tabularx}
+
+% =============================================================================
+\appendix
+\section{Annexes techniques (résumé)}
+
+\subsection{URLs principales}
+\begin{itemize}
+  \item Client : \texttt{http://127.0.0.1:8765/}
+  \item Admin : \texttt{http://127.0.0.1:8765/admin}
+  \item API : \texttt{/api/matches}, \texttt{/api/prices}, \texttt{/api/auth/*}, \texttt{/api/admin/*}, \texttt{/api/tickets/\{id\}/pdf}
+\end{itemize}
+
+\subsection{Compte administrateur de démonstration}
+\begin{itemize}
+  \item E-mail : \texttt{admin@gradin.ma}
+  \item Mot de passe : défini dans le seed de démonstration (à changer en production)
+\end{itemize}
+
+\subsection{Commande de lancement}
+\begin{verbatim}
+php artisan serve --host=127.0.0.1 --port=8765
+\end{verbatim}
+
+\end{document}

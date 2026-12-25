@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+  Vue servie par Laravel (routes/web.php).
+  Le HTML des écrans, les animations et les appels API sont dans app.js.
+  Les styles sont dans styles.css. Les photos sont dans assets/.
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GRADIN — Espace client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Thème sombre et or, et mise en page de tous les écrans. -->
+  <link rel="stylesheet" href="styles.css?v=sector-map-5" />
+</head>
+<body>
+  <!-- Racine vide : app.js y injecte l'écran courant. -->
+  <div id="app"></div>
+  <!-- Parcours, appels API, et dessin des écrans. -->
+  <script src="app.js?v=sector-map-5"></script>
+</body>
+</html>
